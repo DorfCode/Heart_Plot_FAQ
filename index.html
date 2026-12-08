@@ -150,10 +150,123 @@
         <p class="subtitle">Welcome to the official support page for 'Heart Plot'.</p>
 
         <details>
-            <summary>How can I get in touch with you?</summary>
+            <summary>
+                Is Heart Plot free?
+            </summary>
             <div class="faq-content">
                 <p>
-                    Please contact me via Email: <a href="mailto:dorfcode@icloud.com">dorfcode@icloud.com</a><br>
+                    Yes, without restrictions. If you like it, you can support the development with an optional tip in the app.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                Can I use a sensor other than the Polar H10?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The app is optimized for the Polar H10. The ECG features (live ECG, PAC/PVC detection, strap problems)
+                    need a Polar H10, because they use its ECG stream. Other heart-rate sensors may send intervals only;
+                    they have not been tested or verified.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                My Polar H10 (or heart rate sensor) is not connecting to the app.
+            </summary>
+            <div class="faq-content">
+                <p>
+                    Ensure that Bluetooth is enabled on your iPhone (Settings > Bluetooth).<br>
+                    Make sure you are actively wearing the chest strap and that the electrodes are slightly moistened; the H10 only
+                    starts sending when it has skin contact (see "How do I get the best signal quality?").<br>
+                    Important: Bluetooth heart rate monitors can usually only connect to one device or app at a time. Ensure your sensor is not
+                    currently connected to another app (like Apple Health or Polar Beat) or another device (like a smartwatch).<br>
+                    Make sure you have the latest firmware on the H10-device. You can update the firmware with the Polar Flow App.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                Where are the settings?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    Tap the small checklist icon in the middle of the bottom bar. There you can keep the display on, switch on the
+                    retro-pixel view or the SD1/SD2 ellipse, turn on a beep for every beat or for extra beats only, and record
+                    research data (see "Can I keep the raw ECG for my own analysis?").
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                What does the live ECG strip show?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The strip above the plot shows your ECG as the strap records it, with the interval between two beats in
+                    milliseconds. The two intervals that form the newest dot in the plot are shaded. Grey stretches mark a
+                    strap problem (see below).
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                Why does the plot lag a few seconds behind the live ECG?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    Each beat is shown once its analysis is finished. To decide whether a beat came early, the app has to see
+                    the next beat and, for an extra beat, the pause after it. That is why a dot appears 2.5–6 seconds after the
+                    beat, depending on your heart rate. The live ECG strip runs only 1.5 seconds behind.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                Is a Poincaré plot the same as a Lorenz plot?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    Yes, a Poincaré plot and a Lorenz plot are the exact same thing.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                What do the different colors in the heatmap tell me?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The heatmap shows a third dimension in the plot. Whenever the same RR/RR-pair (i.e. the same point in the plot)
+                    appears in a repetitive manner, it will change its colour each time, fading from yellow to purple. The fading color
+                    demonstrates how often a pair did appear.<br>
+                    Intervals the app considers unreliable (artifacts, strap problems) are not plotted.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                What is the calculation for the Heart Rate Variability (HRV)?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The app shows two standard measures: RMSSD (Root Mean Square of Successive Differences, the
+                    beat-to-beat variability) and SDNN (the standard deviation of all intervals). Both are calculated
+                    only from normal-to-normal intervals: extra beats, the pause after them and disturbed stretches are
+                    left out, since they would distort the values. Tap the HRV values to see their trend over the recording.<br>
+                    Here is a study explaining the different metrics:<br>
+                    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/" target="_blank" rel="noopener noreferrer">
+                        An Overview of Heart Rate Variability Metrics and Norms
+                    </a>
                 </p>
             </div>
         </details>
@@ -283,6 +396,43 @@
 
         <details>
             <summary>
+                What do the labels in the beat list mean?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    Tap the PAC/PVC counts below the plot to open the beat list. Each entry shows the ECG around the beat
+                    and a short explanation:
+                </p>
+                <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px; line-height: 1.6;">
+                    <li><strong>PAC</strong>: early beat with a normal QRS shape (supraventricular).</li>
+                    <li><strong>PVC</strong>: early beat with a wide or clearly different QRS shape, followed by a pause (ventricular).</li>
+                    <li><strong>Early beat</strong>: clearly early, but its origin can't be told from one lead.</li>
+                    <li><strong>Pause</strong>: an unusually long interval without a beat in the ECG.</li>
+                    <li><strong>Missed by H10</strong>: the H10 skipped a beat that the ECG shows; not a real pause.</li>
+                    <li><strong>Artifact</strong>: a disturbance detected as a beat, not a heartbeat.</li>
+                    <li><strong>Unclassifiable</strong>: the ECG around the beat is too disturbed or its shape is unclear.</li>
+                    <li><strong>Strap problem</strong>: the ECG was disturbed by the strap (see below); beats there are not judged.</li>
+                    <li><strong>Irregular rhythm</strong>: a persistently irregular rhythm in which single extra beats can't be told apart.</li>
+                    <li><strong>No ECG</strong>: no ECG was available; the beat comes from the H10's RR stream and is judged by timing only.</li>
+                </ul>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                The app shows "Irregular rhythm". What does that mean?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The intervals between your beats have been irregular for a longer stretch, not just because of single extra
+                    beats. Among other causes, atrial fibrillation can look like this. The app cannot diagnose it. Please have it
+                    checked by a doctor, especially if it happens repeatedly.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
                 How exactly does the app analyze the ECG?
             </summary>
             <div class="faq-content">
@@ -300,95 +450,6 @@
 
         <details>
             <summary>
-                Is a Poincaré plot the same as a Lorenz plot?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    Yes, a Poincaré plot and a Lorenz plot are the exact same thing.
-                </p>
-            </div>
-        </details>
-        
-        <details>
-            <summary>
-                What do the different colors in the heatmap tell me?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    The heatmap shows a third dimension in the plot. Whenever the same RR/RR-pair (i.e. the same point in the plot)
-                    appears in a repetitive manner, it will change its colour each time, fading from yellow to purple. The fading color
-                    demonstrates how often a pair did appear.<br>
-                    Intervals the app considers unreliable (artifacts, strap problems) are not plotted.
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
-                What is the calculation for the Heart Rate Variability (HRV)?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    The app shows two standard measures: RMSSD (Root Mean Square of Successive Differences, the
-                    beat-to-beat variability) and SDNN (the standard deviation of all intervals). Both are calculated
-                    only from normal-to-normal intervals: extra beats, the pause after them and disturbed stretches are
-                    left out, since they would distort the values. Tap the HRV values to see their trend over the recording.<br>
-                    Here is a study explaining the different metrics:<br>
-                    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/" target="_blank" rel="noopener noreferrer">
-                        An Overview of Heart Rate Variability Metrics and Norms
-                    </a>
-                </p>
-            </div>
-        </details>
-        
-        <details>
-            <summary>
-                Where are the settings?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    Tap the small checklist icon in the middle of the bottom bar. There you can keep the display on, switch on the
-                    retro-pixel view or the SD1/SD2 ellipse, and turn on a beep for every beat or for extra beats only.
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
-                What does the live ECG strip show?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    The strip above the plot shows your ECG as the strap records it, with the interval between two beats in
-                    milliseconds. The two intervals that form the newest dot in the plot are shaded. Grey stretches mark a
-                    strap problem (see below).
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
-                What do the labels in the beat list mean?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    Tap the PAC/PVC counts below the plot to open the beat list. Each entry shows the ECG around the beat
-                    and a short explanation:
-                </p>
-                <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px; line-height: 1.6;">
-                    <li><strong>PAC</strong>: early beat with a normal QRS shape (supraventricular).</li>
-                    <li><strong>PVC</strong>: early beat with a wide or clearly different QRS shape, followed by a pause (ventricular).</li>
-                    <li><strong>Early beat</strong>: clearly early, but its origin can't be told from one lead.</li>
-                    <li><strong>Pause</strong>: an unusually long interval without a beat in the ECG.</li>
-                    <li><strong>Artifact</strong>: a disturbance detected as a beat, not a heartbeat.</li>
-                    <li><strong>Strap problem</strong>: the ECG was disturbed by the strap (see below); beats there are not judged.</li>
-                    <li><strong>Irregular rhythm</strong>: a persistently irregular rhythm in which single extra beats can't be told apart.</li>
-                </ul>
-            </div>
-        </details>
-
-        <details>
-            <summary>
                 What is a "strap problem"?
             </summary>
             <div class="faq-content">
@@ -397,9 +458,7 @@
                     measuring limit. These look nothing like a heartbeat, but they can be mistaken for extra beats. The app
                     detects such stretches, greys them out in the live ECG, and neither plots nor counts the beats in them. In
                     the CSV file they keep the label "strapProblem".<br>
-                    If they appear often: moisten the electrodes (in dry air or at night, a drop of ultrasound gel lasts
-                    much longer than water), tighten the strap a little, and check that the strap isn't worn out
-                    (see the next question).
+                    If they appear often, see the next question.
                 </p>
             </div>
         </details>
@@ -436,19 +495,6 @@
 
         <details>
             <summary>
-                The app shows "Irregular rhythm". What does that mean?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    The intervals between your beats have been irregular for a longer stretch, not just because of single extra
-                    beats. Among other causes, atrial fibrillation can look like this. The app cannot diagnose it. Please have it
-                    checked by a doctor, especially if it happens repeatedly.
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
                 What does "Set Marker" do?
             </summary>
             <div class="faq-content">
@@ -462,30 +508,13 @@
 
         <details>
             <summary>
-                My Polar H10 (or heart rate sensor) is not connecting to the app.
+                Does the recording continue when the screen is locked?
             </summary>
             <div class="faq-content">
                 <p>
-                    Ensure that Bluetooth is enabled on your iPhone (Settings > Bluetooth).<br>
-                    Make sure you are actively wearing the chest strap and that the electrodes are slightly moistened for a good connection.
-                    In dry winter air, or when you don't sweat (e.g. at night), water dries off quickly: a drop of ultrasound gel
-                    (available in any pharmacy or drugstore) on each electrode keeps the contact much longer.<br>
-                    Important: Bluetooth heart rate monitors can usually only connect to one device or app at a time. Ensure your sensor is not
-                    currently connected to another app (like Apple Health or Polar Beat) or another device (like a smartwatch).<br>
-                    Make sure you have the latest firmware on the H10-device. You can update the firmware with the Polar Flow App.
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
-                Where is my exported CSV file saved?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    When you tap the "Share" button, the app opens the standard iOS Share Sheet.
-                    From there, you can choose to save the file directly to your iPhone (via "Save to Files"),
-                    AirDrop it to your Mac, or email it to yourself for post-processing.
+                    Yes. The recording continues in the background as long as the strap is connected. If the connection drops
+                    during a recording, the app tries to reconnect and warns you after 1, 10 and 20 minutes without data.
+                    Swiping the app away in the app switcher ends the connection.
                 </p>
             </div>
         </details>
@@ -501,6 +530,19 @@
                     deleted automatically. To keep a recording longer, tap "Share" after stopping and save the file, e.g. to Files.
                     With "Load" you can open a saved CSV file later and view its plot again. The data stays on your iPhone;
                     nothing is uploaded.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                Where is my exported CSV file saved?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    When you tap the "Share" button, the app opens the standard iOS Share Sheet.
+                    From there, you can choose to save the file directly to your iPhone (via "Save to Files"),
+                    AirDrop it to your Mac, or email it to yourself for post-processing.
                 </p>
             </div>
         </details>
@@ -525,8 +567,9 @@
             <div class="faq-content">
                 <p>
                     Yes. In Settings (checklist icon), switch on "Record Research Data". While a recording runs, the app then
-                    also saves the raw ECG of the strap and a detailed log of its beat analysis. Export everything as one ZIP
-                    file via "Export All Data (7 Days)", e.g. to analyse it yourself or with an AI tool.<br>
+                    also saves the raw ECG of the strap and a detailed log of its beat analysis. With "Export Recordings…" you
+                    choose the recordings to share; they are exported as one ZIP file together with their research data and a
+                    description of the files, e.g. to analyse them yourself, with an AI tool or with your doctor.<br>
                     Only switch it on if you need it: it is about 2.5 MB per hour, around 16 times the normal recording, and
                     up to about 400 MB with a week of continuous recording. The files are deleted automatically after 7 days,
                     or at once with "Delete Research Data". It is health data: share it only with people and services you trust.
@@ -535,51 +578,10 @@
         </details>
 
         <details>
-            <summary>
-                Does the recording continue when the screen is locked?
-            </summary>
+            <summary>How can I get in touch with you?</summary>
             <div class="faq-content">
                 <p>
-                    Yes. The recording continues in the background as long as the strap is connected. If the connection drops
-                    during a recording, the app tries to reconnect and warns you after 1, 10 and 20 minutes without data.
-                    Swiping the app away in the app switcher ends the connection.
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
-                Can I use a sensor other than the Polar H10?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    The app is optimized for the Polar H10. The ECG features (live ECG, PAC/PVC detection, strap problems)
-                    need a Polar H10, because they use its ECG stream. Other heart-rate sensors may send intervals only;
-                    they have not been tested or verified.
-                </p>
-            </div>
-        </details>
-        
-        <details>
-            <summary>
-                Why does the plot lag a few seconds behind the live ECG?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    Each beat is shown once its analysis is finished. To decide whether a beat came early, the app has to see
-                    the next beat and, for an extra beat, the pause after it. That is why a dot appears 2.5–6 seconds after the
-                    beat, depending on your heart rate. The live ECG strip runs only 1.5 seconds behind.
-                </p>
-            </div>
-        </details>
-
-        <details>
-            <summary>
-                Is Heart Plot free?
-            </summary>
-            <div class="faq-content">
-                <p>
-                    Yes, without restrictions. If you like it, you can support the development with an optional tip in the app.
+                    Please contact me via Email: <a href="mailto:dorfcode@icloud.com">dorfcode@icloud.com</a><br>
                 </p>
             </div>
         </details>
