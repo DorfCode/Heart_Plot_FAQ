@@ -204,6 +204,10 @@ early  and  |RR + RR_next − ref| ≤ 0.2 · ref
         PVC if r &lt; 0.8, PAC if r ≥ 0.9, otherwise <em>Early beat</em>.</li>
     <li>An interval that starts at a disturbed beat can't be trusted: an "early" beat right after it is
         <em>Unclassifiable</em>.</li>
+    <li><strong>Disturbed stretches:</strong> if a disturbed beat or an extra detection lies between 5 s before an early
+        beat and the beat after it, a PAC needs a nearly identical QRS (r ≥ 0.97), and an <em>Early beat</em> is not
+        confirmed by its pause; otherwise the beat is <em>Unclassifiable</em>. In the developer's recordings most
+        early beats in such stretches were electrode steps or motion.</li>
 </ul>
 
 <h3>Beats hidden in long intervals</h3>
