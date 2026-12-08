@@ -245,6 +245,44 @@
 
         <details>
             <summary>
+                RR intervals or ECG: why does the app use the H10's ECG?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The Polar H10 offers two data streams. The <strong>RR stream</strong> delivers the time between two
+                    heartbeats as plain numbers, calculated inside the strap. The <strong>ECG stream</strong> delivers the
+                    electrical signal of the heart itself, 130 values per second, from which the app finds the heartbeats
+                    and measures the intervals on its own.
+                </p>
+                <p>
+                    The RR stream gives no hint whether a value is trustworthy: a number from a clean signal looks exactly
+                    like a number from a moving, dry or loose strap. With the ECG the app (and you, in the live ECG) can
+                    <em>see</em> the signal behind every beat. Benefits of the ECG:
+                </p>
+                <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px; line-height: 1.6;">
+                    <li><strong>Signal quality is visible</strong>: noise, electrode steps or lost skin contact are
+                        detected. Such stretches are greyed out and neither plotted nor counted, instead of silently
+                        producing wrong intervals.</li>
+                    <li><strong>The shape of each beat</strong>: comparing the QRS complex with your normal beat tells a
+                        PAC (normal shape) from a PVC (wide or different shape). From RR values alone only the timing is
+                        known, and the two types overlap.</li>
+                    <li><strong>Fewer missed or invented beats</strong>: the H10 often doesn't report PVCs at all and skips
+                        beats in a disturbed signal, which looks like a pause. The ECG shows whether a beat was there.
+                        Spikes and double-counted waves are recognised as artifacts, not counted as early beats.</li>
+                    <li><strong>More precise intervals</strong>: each R peak is placed between two samples, so the
+                        intervals are measured to a fraction of a millisecond.</li>
+                    <li><strong>Something to show your doctor</strong>: the beat list shows the ECG around every PAC,
+                        PVC and artifact, with the reason for its label.</li>
+                </ul>
+                <p>
+                    If the ECG isn't available (e.g. another app is using it), the app falls back to the RR stream after
+                    3 seconds; those beats are marked "No ECG" and judged by timing only.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
                 How exactly does the app analyze the ECG?
             </summary>
             <div class="faq-content">
