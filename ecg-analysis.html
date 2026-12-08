@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Heart Plot analyzes the ECG</title>
+<link rel="icon" type="image/png" sizes="96x96" href="flavicon/favicon-96x96.png?v=2">
+<link rel="apple-touch-icon" href="flavicon/apple-touch-icon.png?v=2">
+<!-- Linked from the FAQ (index.html). Keep the numbers in sync with RR Rate/ECG/*.swift. -->
+<style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+           background-color: #f4f7f6; color: #333; line-height: 1.5; margin: 0; padding: 15px 10px; font-size: 15px; }
+    .container { max-width: 760px; margin: 0 auto; background: #fff; padding: 20px 18px; border-radius: 8px;
+                 box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .back { font-size: 0.9rem; }
+    a { color: #2f6fb5; }
+    h1 { color: #2c3e50; font-size: 1.5rem; margin: 10px 0 4px; }
+    .subtitle { color: #6b7785; margin: 0 0 18px; }
+    h2 { color: #2f6fb5; font-size: 1.2rem; margin: 26px 0 6px; break-after: avoid; }
+    h3 { font-size: 1rem; margin: 16px 0 4px; break-after: avoid; }
+    p { margin: 6px 0; }
+    ul { margin: 6px 0; padding-left: 20px; }
+    li { margin: 3px 0; }
+    pre { background: #f3f5f8; border-left: 4px solid #2f6fb5; padding: 8px 12px; font-size: 0.85rem;
+          line-height: 1.5; overflow-x: auto; break-inside: avoid; margin: 8px 0; }
+    code { font-family: "SF Mono", Menlo, monospace; font-size: 0.85rem; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.85rem; break-inside: avoid; }
+    th, td { border: 1px solid #ccc; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #f3f5f8; }
+    .note { background: #fff7e6; border-left: 4px solid #f0a020; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0 4px; font-size: 0.8rem; }
+    .flow div { border: 1px solid #2f6fb5; border-radius: 6px; padding: 5px 7px; background: #f3f7fc; text-align: center; }
+    .flow span { color: #2f6fb5; font-weight: bold; }
+    .small { font-size: 0.85rem; color: #666; }
+    .label { font-weight: bold; white-space: nowrap; }
+    @media print {
+        body { background: #fff; padding: 0; font-size: 10.5pt; }
+        .container { box-shadow: none; padding: 0; max-width: none; }
+        .back { display: none; }
+        pre { white-space: pre-wrap; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+<p class="back"><a href="./">← Back to the FAQ</a></p>
+
+
+<h1>How Heart Plot analyzes the ECG</h1>
+<p class="subtitle">The formulas and thresholds behind the beat detection and classification, for interested users.
+Version 3.0, December 2026. An indication, not a diagnosis.</p>
+
+<h2>1. Overview</h2>
+<p>
+    The Polar H10 sends two data streams: its own beat-to-beat intervals (RR) and a single-lead ECG with
+    130 samples per second. Heart Plot works <strong>ECG first</strong>: it finds every heartbeat in the ECG itself,
+    measures the interval between two R peaks, and judges each beat by its timing <em>and</em> by the shape of its QRS
+    complex. The H10's own RR intervals are only used when no ECG arrives for 3 seconds (see section 9).
+</p>
+<div class="flow">
+    <div>ECG<br>130 Hz</div><span>→</span>
+    <div>R-peak<br>detection</div><span>→</span>
+    <div>Beat measurements<br>(width, shape, noise)</div><span>→</span>
+    <div>Extra detections<br>removed</div><span>→</span>
+    <div>Classification<br>(timing + shape)</div><span>→</span>
+    <div>Signal quality<br>check</div><span>→</span>
+    <div>Plot, CSV</div>
+</div>
+<p class="small">A beat is analysed about 0.8 s after its R peak (the signal after it is needed) and appears in the
+    Poincaré plot about 5 s later, once the following beat has confirmed its label.</p>
+
+<h2>2. Finding the heartbeats</h2>
+<p>
+    The detector follows the classic method of Pan and Tompkins (1985), simplified for 130 Hz. For every sample
+    <code>x[n]</code>:
+</p>
+<pre>low-pass     y[n] = (x[n] + x[n−1] + x[n−2]) / 3
+derivative   d[n] = (2·y[n] + y[n−1] − y[n−3] − 2·y[n−4]) / 8
+squared      s[n] = d[n]²
+integrated   m[n] = mean of s over the last 150 ms</pre>
+<p>
+    A local maximum of <code>m</code> is a QRS candidate. Two adaptive levels follow the signal: the signal level
+    <code>SPK</code> and the noise level <code>NPK</code>, both started from the first 2 seconds.
+</p>
+<pre>threshold    T = NPK + 0.25 · (SPK − NPK)
+peak above T → QRS:   SPK = 0.125 · peak + 0.875 · SPK
+peak below T → noise: NPK = 0.125 · peak + 0.875 · NPK</pre>
+<ul>
+    <li>A peak is limited to 3 × <code>SPK</code> before it updates the level, so one huge motion spike can't
+        blind the detector.</li>
+    <li><strong>Refractory period:</strong> no second QRS within 200 ms.</li>
+    <li><strong>T-wave rejection:</strong> a peak within 360 ms of a QRS whose steepest slope is less than half that
+        of the QRS is a T wave.</li>
+    <li><strong>Recovery:</strong> after 1.5 s without a QRS (e.g. after the strap moved) both levels halve every
+        0.5 s until beats are found again.</li>
+</ul>
+<h3>Placing the R peak</h3>
+<p>
+    The exact R peak is the largest deflection in the raw signal up to 180 ms before the detection. The strap's
+    polarity (R pointing up or down) is learned from the first 10 beats. Between two samples (7.7 ms apart) the true
+    peak is found with a parabola through the peak sample and its neighbours:
+</p>
+<pre>offset = 0.5 · (y₋₁ − y₊₁) / (y₋₁ − 2·y₀ + y₊₁)     (limited to ±0.5 sample)</pre>
+<p>
+    So intervals are measured with sub-millisecond resolution, not in steps of 7.7 ms. If a detection locked onto a
+    spike or electrode step just before the real R wave, it is moved onto the R wave: either a clearly taller peak
+    (≥ 1.2 ×) follows within 160 ms with a dip to baseline in between, or a normal-looking complex follows within
+    60–250 ms. Two real heartbeats can't be that close.
+</p>
+
+<h2>3. Measuring each beat</h2>
+<h3>Baseline</h3>
+<p>Baseline wander (breathing, movement) is removed with two median filters in a row: 200 ms (removes QRS and P wave),
+    then 600 ms (removes the T wave). What remains is the baseline, which is subtracted.</p>
+<h3>QRS width</h3>
+<p>Walking outwards from R, the QRS ends where the signal stops changing quickly: the slope stays below 10 % of the
+    steepest QRS slope for two samples in a row. The search reaches 120 ms before and 160 ms after R. Slope is used
+    rather than amplitude because the strap's ST and PR segments often sit 10–20 % of R away from the baseline. The
+    precision is about ±1 sample (±8 ms).</p>
+<h3>Template of your normal beat</h3>
+<p>
+    The app learns what <em>your</em> normal QRS looks like. From the first 8 clean beats that come on time, the one most
+    similar to the others (the medoid) becomes the template, so a single early beat can't become "normal". Each later
+    beat is compared with it by the Pearson correlation <code>r</code> over −100 … +150 ms around R:
+</p>
+<pre>r = Σ (a − ā)(b − b̄) / √( Σ (a − ā)² · Σ (b − b̄)² )
+
+r ≥ 0.9  → same shape:  template = 0.9 · template + 0.1 · beat
+r < 0.8  → clearly different shape
+           (30 such beats in a row: the template is learned anew)</pre>
+<p class="small">Before comparing, each beat is resampled so that its true R peak lies exactly on the template's R;
+    otherwise identical beats would correlate differently depending on where the samples fall.</p>
+<h3>Noise</h3>
+<p>The noise ratio is the high-frequency residual outside the complex, relative to your usual R height:</p>
+<pre>residual[i] = w[i] − (w[i−1] + w[i] + w[i+1]) / 3
+noise       = RMS(residual outside −100 … +250 ms around R) / median R height</pre>
+<p>A clean resting signal measures about 0.003. Above 0.05 the beat is too noisy to judge; calling a beat PAC or PVC
+    needs less than 0.02.</p>
+<h3>Second complex</h3>
+<p>A second peak of at least half the R height within ±160 ms, separated from R by a dip below 20 % of the smaller
+    peak, is a spike next to the QRS (a broad PVC stays high between its humps).</p>
+
+<h2>4. The reference rhythm</h2>
+<pre>ref = median of the last 8 normal intervals
+p   = RR / ref                       → prematurity (1.0 = on time)
+
+early   if  p < 0.85  and  RR ≤ 0.9 · previous RR
+pause   if  p ≥ 1.75</pre>
+<p>
+    The second condition ("abrupt") keeps gradual, breathing-related rate changes from counting as early beats. The
+    interval right after an early beat is its pause, not a normal interval, and is left out of the reference. No beat
+    is called early before 8 normal intervals have been seen.
+</p>
+
+<h2>5. Extra detections</h2>
+<p>
+    Not every detection is a heartbeat. A detection is dropped as an <strong>extra detection</strong> (spike,
+    double-counted wave, motion), and the next interval is measured across it, if
+</p>
+<pre>RR < 300 ms,   or
+early  and  |RR + RR_next − ref| ≤ 0.2 · ref
+            (it just splits one normal interval in two)</pre>
+<p>unless its shape matches your normal beat (r ≥ 0.9). A real early beat doesn't do that: it is followed by a pause
+    (PVC) or resets the rhythm (PAC), so early + next is clearly longer than one normal interval.</p>
+
+<h2>6. Classification</h2>
+<p><strong>Timing says whether a beat is early; the QRS shape says where it came from.</strong> The rules are applied
+    in this order:</p>
+<div class="table-wrap"><table>
+    <tr><th style="width:42%">Condition</th><th style="width:18%">Label</th><th>Meaning</th></tr>
+    <tr><td>noise ≥ 0.05</td><td class="label">Unclassifiable</td><td>ECG too noisy to judge the QRS.</td></tr>
+    <tr><td>second complex within ±160 ms</td><td class="label">Artifact</td><td>Spike beside the QRS.</td></tr>
+    <tr><td>width &lt; 0.6 × your normal width and r &lt; 0.8</td><td class="label">Artifact</td><td>Needle-like spike.</td></tr>
+    <tr><td>r &lt; 0 and width &lt; 120 ms</td><td class="label">Artifact</td><td>Narrow deflection pointing the wrong way.</td></tr>
+    <tr><td>early, but noise ≥ 0.02 or extra deflections</td><td class="label">Unclassifiable</td><td>Can't be told apart from motion.</td></tr>
+    <tr><td>early, (width ≥ 120 ms and r &lt; 0.9) or r &lt; 0.8</td><td class="label">PVC</td><td>Ventricular origin, if the pause confirms it (below).</td></tr>
+    <tr><td>early, r ≥ 0.9</td><td class="label">PAC</td><td>Same shape as your normal beat: supraventricular origin.</td></tr>
+    <tr><td>early, 0.8 ≤ r &lt; 0.9, narrow</td><td class="label">Early beat</td><td>A PAC with a changed QRS or a narrow PVC; a single lead can't tell.</td></tr>
+    <tr><td>p ≥ 1.75, normal shape, no complex inside</td><td class="label">Pause</td><td>A real pause.</td></tr>
+    <tr><td>not early, normal shape</td><td class="label">Normal</td><td></td></tr>
+    <tr><td>anything else</td><td class="label">Unclassifiable</td><td>Shape neither clearly normal nor ventricular.</td></tr>
+</table></div>
+<p class="small">"Wide" means QRS ≥ 120 ms. The strap's filtered 130 Hz ECG often measures real PVCs narrower than that,
+    which is why a clearly different shape (r &lt; 0.8) alone is enough.</p>
+
+<h3>Confirmation by the next beat</h3>
+<p>PVCs and PACs are held until the next beat has arrived. With the compensation</p>
+<pre>C = (RR_early + RR_next) / (2 · ref)
+  (1.0 = early beat + pause make exactly two normal intervals)</pre>
+<ul>
+    <li><strong>PVC</strong> is confirmed if a compensatory pause follows: <code>RR_next ≥ 1.15 · ref</code>,
+        <code>|C − 1| ≤ 0.15</code>, no normal beat in the ECG in between, and <code>p ≥ 0.4</code>. Without a pause the
+        rhythm wasn't disturbed: the beat becomes <em>Unclassifiable</em> (most likely an electrode artifact, possibly an
+        interpolated PVC).</li>
+    <li><strong>Late-coupled PVC</strong>: wide, clearly different, clean, only slightly early (<code>p &lt; 0.97</code>);
+        it needs <code>RR_next ≥ 1.05 · ref</code> and <code>|C − 1| ≤ 0.1</code>.</li>
+    <li><strong>PAC</strong> keeps its label; the pause only goes into the explanation (a PAC usually resets the sinus
+        node, so <code>C</code> stays clearly below 1). But if the next interval is just as short, the rate simply
+        changed and the beat is <em>Normal</em>: within 3 beats after a disturbance and the next interval within ±10 %,
+        or in a clean ECG when the beat was at least 0.85 × the interval before and the next interval within ±5 %.</li>
+    <li>An early beat with a disturbed or ambiguous QRS that is followed by a compensatory pause is a real early beat:
+        PVC if r &lt; 0.8, PAC if r ≥ 0.9, otherwise <em>Early beat</em>.</li>
+    <li>An interval that starts at a disturbed beat can't be trusted: an "early" beat right after it is
+        <em>Unclassifiable</em>.</li>
+</ul>
+
+<h3>Beats hidden in long intervals</h3>
+<p>
+    An interval of at least 1.75 × ref is searched from 360 ms after its first beat (past the T wave) to 200 ms before
+    its last beat. If the steepest slope there reaches 25 % of your normal QRS slope, there is an uncounted complex:
+</p>
+<ul>
+    <li>wide, r &lt; 0.9, early, and followed by at least one normal interval → <strong>PVC</strong> hidden in an apparent pause;</li>
+    <li>narrow, r ≥ 0.9, early → <strong>PAC</strong>;</li>
+    <li>narrow, r ≥ 0.9, on time → <strong>Missed by H10</strong> (a measurement gap, not a pause);</li>
+    <li>noisy or otherwise → <strong>Unclassifiable</strong>.</li>
+</ul>
+
+<h2>7. Strap problems</h2>
+<p>Some disturbances come from the strap, not the heart. The app checks the raw signal continuously:</p>
+<div class="table-wrap"><table>
+    <tr><th style="width:18%">Test</th><th>Rule</th></tr>
+    <tr><td>Clipping</td><td>a sample at the strap's measuring limit: |x| ≥ 19 mV</td></tr>
+    <tr><td>Step</td><td>the baseline (median over 0.4 s, every 0.1 s) 0.6 s after a moment differs from the baseline
+        0.6 s before by more than 1.5 × your usual R height. A single complex, even a big PVC, affects neither median.</td></tr>
+    <tr><td>Flat</td><td>3 seconds in a row, each with a swing below 0.25 × your usual R height (no skin contact).
+        One flat second is not enough: the pause after an early beat is one.</td></tr>
+</table></div>
+<p>Your usual R height is the median of the last 120 clean seconds, so it follows the signal size (it is smaller at
+    night, depending on how you lie). A beat within ±0.5 s of such a stretch is labelled <strong>Strap problem</strong>:
+    it is greyed out in the live ECG, neither plotted nor counted.</p>
+
+<h2>8. Irregular rhythm</h2>
+<p>In a persistently irregular rhythm (as in atrial fibrillation) every other beat looks "early", so single early beats
+    can't be told apart. Every 16 beats, over the last 32 intervals between two normal-shaped beats:</p>
+<pre>irregularity = min over k = 1, 2, 3 of  median |RR[i] − RR[i−k]|  /  median RR</pre>
+<p>Taking the smallest of the three lags means that bigeminy and trigeminy, which repeat, don't count. The rhythm is
+    irregular after 3 such windows in a row at ≥ 0.08, and regular again after 3 below 0.06. Normal-shaped beats are
+    then labelled <strong>Irregular rhythm</strong> and not counted as PACs.</p>
+
+<h2>9. Without ECG</h2>
+<p>If no ECG arrives for 3 seconds (e.g. another app holds the ECG stream), the H10's own RR intervals are plotted
+    (label <em>No ECG</em>) and the older timing-only method takes over the PAC/PVC counts:</p>
+<pre>p = RR[i] / ref,   q = RR[i+1] / ref,   c = (q − 1) / (1 − p)
+
+p &lt; 0.85 and c &gt; 1.5        → artifact (pause far too long)
+p &lt; 0.85 and 0.6 ≤ c ≤ 1.5  → PVC  (compensatory pause: sinus node kept its pace)
+p &lt; 0.85 and 0 ≤ c &lt; 0.6    → PAC  (pause short: the sinus node was reset)
+p &lt; 0.85 and c &lt; 0          → no event (rate change)</pre>
+<p>Timing alone is much less reliable than timing plus shape: PVCs and PACs overlap, and an interpolated PVC (no pause)
+    looks like a normal beat.</p>
+
+<h2>10. How well does it work?</h2>
+<p>The analysis was tested offline on the public MIT-BIH Arrhythmia Database (hospital Holter recordings with
+    cardiologist annotations, one lead resampled to the strap's 130 Hz) and on many hours of the developer's own
+    H10 recordings:</p>
+<ul>
+    <li><strong>Heartbeats:</strong> 96.5 % of all annotated beats found; 98.0 % of the detections are real beats.</li>
+    <li><strong>PVCs:</strong> about one in three is labelled PVC, and 97 % of the PVC labels are correct. The app
+        prefers missing a PVC to inventing one; many PVCs end up as <em>Unclassifiable</em> or <em>Early beat</em>.</li>
+    <li><strong>PACs</strong> are the hardest: without a P wave, a PAC differs from a normal beat only by its timing.
+        Only a minority is found, and in these hospital recordings with many arrhythmias a large share of the PAC labels
+        were not annotated as PACs.</li>
+</ul>
+<p class="small">In comparison, the H10's own RR stream misses most PVCs completely (it often doesn't report them as beats), which was the
+    main reason for the switch to the ECG.</p>
+
+<h2>11. Limits</h2>
+<div class="note"><strong>Please treat the result as an indication only.</strong> Heart Plot is not a medical device.
+    Only a doctor with a 12-lead ECG or a Holter recording can tell the beats apart reliably. If you notice symptoms
+    such as dizziness, chest pain or fainting, or if your counts seem unusually high, see a doctor.</div>
+<ul>
+    <li><strong>One lead, 130 Hz, filtered.</strong> A chest strap sees the heart from one direction only, with less
+        detail than a medical ECG. QRS widths are understated, and P waves are too small to use.</li>
+    <li><strong>PAC or narrow PVC?</strong> Without a P wave an early beat with a slightly changed QRS can't be
+        assigned; it stays <em>Early beat</em>.</li>
+    <li><strong>The first minute:</strong> the template and the reference rhythm are learned first; until then early
+        beats aren't judged.</li>
+    <li><strong>Signal quality matters most.</strong> Dry electrodes, a loose or worn-out strap and movement create
+        disturbances. The app labels the clearest ones as artifacts or strap problems, but not every disturbance is
+        caught. See the FAQ "How do I get the best signal quality?".</li>
+    <li><strong>Couplets and runs:</strong> two early beats in a row are each labelled, but runs of several ectopic
+        beats are not recognised as such.</li>
+</ul>
+
+<p class="small" style="margin-top:20px">Heart Plot · dorfcode.com/Heart_Plot_FAQ · Polar and H10 are trademarks of
+    Polar Electro Oy. MIT-BIH Arrhythmia Database: Moody GB, Mark RG, IEEE Eng in Med and Biol 20(3):45-50 (2001),
+    via PhysioNet.</p>
+
+<p class="back"><a href="./">← Back to the FAQ</a></p>
+</div>
+</body>
+</html>
