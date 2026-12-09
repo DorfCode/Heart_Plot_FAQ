@@ -204,6 +204,10 @@ early  and  |RR + RR_next − ref| ≤ 0.2 · ref
         PVC if r &lt; 0.8, PAC if r ≥ 0.9, otherwise <em>Early beat</em>.</li>
     <li>An interval that starts at a disturbed beat can't be trusted: an "early" beat right after it is
         <em>Unclassifiable</em>.</li>
+    <li><strong>Noise zones:</strong> if at least 5 noisy beats (artifacts, extra detections, noisy or missing ECG)
+        lie in the 10 s before an early beat, it is not judged at all (<em>Unclassifiable</em>): in a noisy ECG, single
+        beats can look clean although they are motion. Beats of merely unclear shape don't count, so frequent extra
+        beats don't create a noise zone.</li>
     <li><strong>Disturbed stretches:</strong> if a disturbed beat or an extra detection lies between 5 s before an early
         beat and the beat after it, a PAC needs a nearly identical QRS (r ≥ 0.97), and an <em>Early beat</em> is not
         confirmed by its pause; otherwise the beat is <em>Unclassifiable</em>. In the developer's recordings most
