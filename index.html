@@ -196,8 +196,9 @@
             <div class="faq-content">
                 <p>
                     Tap the small checklist icon in the middle of the bottom bar. There you can keep the display on, switch on the
-                    retro-pixel view or the SD1/SD2 ellipse, turn on a beep for every beat or for extra beats only, and record
-                    research data (see "Can I keep the raw ECG for my own analysis?").
+                    retro-pixel view or the SD1/SD2 ellipse, turn on a beep for every beat or for extra beats only, open your
+                    recordings of the last 7 days (doctor report, export) and record research data (see "Can I keep the raw
+                    ECG for my own analysis?").
                 </p>
             </div>
         </details>
@@ -550,13 +551,48 @@
 
         <details>
             <summary>
+                How do I create a report for my doctor?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The doctor report is a PDF made for a doctor's visit: the key figures, the Poincaré plot and a timeline on
+                    the first page, then the list of events (PAC, PVC, early beats, pauses) and their ECG strips on standard
+                    ECG paper (25 mm/s). Your symptom markers come first, with your comments. Name and date of birth are left
+                    blank for you to fill in by hand; the app stores no personal data.
+                </p>
+                <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px; line-height: 1.6;">
+                    <li><strong>Right after a recording:</strong> tap "Share" → "Doctor Report (PDF)".</li>
+                    <li><strong>Later:</strong> in Settings (checklist icon) → "Recordings…", tap the PDF button next to a
+                        recording. This works for the recordings of the last 7 days.</li>
+                </ul>
+                <p>
+                    The report opens as a preview first. Only if you want to keep it, tap the share button to save it to
+                    Files, print it, or send it by mail. It does not need "Record Research Data".
+                </p>
+                <p>
+                    <strong>Report or data?</strong>
+                </p>
+                <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px; line-height: 1.6;">
+                    <li><strong>Doctor Report (PDF):</strong> for reading, by your doctor or yourself. A summary with the
+                        relevant ECG strips, a few pages long.</li>
+                    <li><strong>Recording (CSV):</strong> every single heartbeat as a table, e.g. for a spreadsheet, or to
+                        view the plot again later with "Load".</li>
+                    <li><strong>Export (ZIP)</strong> in Settings → "Recordings…": the selected recordings with all their
+                        files (CSV, beat list and, if recorded, the raw ECG), for your own detailed analysis, an AI tool, or
+                        to send to the developer.</li>
+                </ul>
+            </div>
+        </details>
+
+        <details>
+            <summary>
                 Does the app save my data automatically?
             </summary>
             <div class="faq-content">
                 <p>
                     Yes. While a recording runs, every heartbeat is written to a CSV file on your iPhone, together with the
                     beat list (the early beats with their ECG). Recordings are kept in the app's folder for 7 days and then
-                    deleted automatically. To keep a recording longer, tap "Share" after stopping and save the file, e.g. to Files.
+                    deleted automatically. To keep a recording longer, tap "Share" → "Recording (CSV)" after stopping and save the file, e.g. to Files.
                     With "Load" you can open a saved CSV file later and view its plot again. The data stays on your iPhone;
                     nothing is uploaded.
                 </p>
@@ -569,7 +605,7 @@
             </summary>
             <div class="faq-content">
                 <p>
-                    When you tap the "Share" button, the app opens the standard iOS Share Sheet.
+                    When you tap "Share" → "Recording (CSV)", the app opens the standard iOS Share Sheet.
                     From there, you can choose to save the file directly to your iPhone (via "Save to Files"),
                     AirDrop it to your Mac, or email it to yourself for post-processing.
                 </p>
@@ -596,8 +632,8 @@
             <div class="faq-content">
                 <p>
                     Yes. In Settings (checklist icon), switch on "Record Research Data". While a recording runs, the app then
-                    also saves the raw ECG of the strap and a detailed log of its beat analysis. With "Export Recordings…" you
-                    choose the recordings to share; they are exported as one ZIP file together with their research data and a
+                    also saves the raw ECG of the strap and a detailed log of its beat analysis. In Settings → "Recordings…" you
+                    select the recordings to share; they are exported as one ZIP file together with their research data and a
                     description of the files, e.g. to analyse them yourself, with an AI tool or with your doctor.<br>
                     Only switch it on if you need it: it is about 2.5 MB per hour, around 16 times the normal recording, and
                     up to about 400 MB with a week of continuous recording. The files are deleted automatically after 7 days,
