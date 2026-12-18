@@ -605,7 +605,7 @@
             </summary>
             <div class="faq-content">
                 <p>
-                    When you tap "Share" → "Recording (CSV)", the app opens the standard iOS Share Sheet.
+                    When you tap "Actions" → "Share Recording (CSV)" after a recording, the app opens the standard iOS Share Sheet.
                     From there, you can choose to save the file directly to your iPhone (via "Save to Files"),
                     AirDrop it to your Mac, or email it to yourself for post-processing.
                 </p>
@@ -638,6 +638,56 @@
                     Only switch it on if you need it: it is about 1.4 MB per hour, around 8 times the normal recording, and
                     up to about 250 MB with a week of continuous recording. The files are deleted automatically after 7 days,
                     or at once with "Delete Research Data". It is health data: share it only with people and services you trust.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                What can I do with the research data? (A short guide to analysing it with an AI)
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The research data is the full material behind a recording: every heartbeat with its label, the raw ECG
+                    and the app's reasons for each label. An AI assistant that can open files and run code (for example
+                    ChatGPT, Claude or Gemini) can work through it with you: find your PVCs and PACs over the night, look
+                    at what happened before a marker you set, or compare two recordings.
+                </p>
+                <p><strong>1. Export</strong><br>
+                    Settings → "Recordings…" → select the recording → export. You get one ZIP file, e.g. via AirDrop to
+                    your Mac or "Save to Files".
+                </p>
+                <p><strong>2. What is in the ZIP</strong><br>
+                    <code>README.txt</code>: describes every file and column. <b>The AI needs this file first.</b><br>
+                    <code>RR_….csv</code>: one row per heartbeat (time, interval, label).<br>
+                    <code>RR_….beats.jsonl</code>: the beat list with the ECG around each notable beat.<br>
+                    <code>ECGDebug_….txt</code>: the app's analysis, one line per beat.<br>
+                    <code>ECGRaw_….bin</code>: the raw ECG (binary; the README shows how to read it).<br>
+                    <code>info.txt</code>: app version, iPhone model, time zone.
+                </p>
+                <p><strong>3. Give it to the AI</strong><br>
+                    Upload the ZIP, or, if the tool doesn't take ZIP files, unzip it and upload the files. If the raw ECG
+                    is too large for the tool, leave it out first: the CSV, beat list and log are enough for most questions.
+                    Then start with a message like this:
+                </p>
+                <p style="padding: 10px; border-left: 3px solid #888; font-style: italic;">
+                    "These files are a chest-strap ECG recording (Polar H10, one lead) exported from the iPhone app Heart Plot.
+                    First read README.txt: it explains every file and column. Times are in local time (CSV) or seconds since
+                    2001-01-01 UTC (the other files). Then give me an overview: duration, heart rate over time, and how many
+                    PVCs and PACs per hour. Show the results as charts. Tell me where the data is unreliable (strap problems,
+                    artifacts, dropouts)."
+                </p>
+                <p><strong>4. Good follow-up questions</strong><br>
+                    "When were the early beats most frequent, and did they come in runs or pairs?"<br>
+                    "Show me the ECG around the PVCs at 03:12."<br>
+                    "What happened around my marker at 22:40?"<br>
+                    "Compare this night with the previous one."
+                </p>
+                <p><strong>Keep in mind</strong><br>
+                    The AI works with the app's labels and one ECG lead; it can make mistakes, just like the app. Its
+                    answers are a way to understand your data and to prepare questions for your doctor, not a diagnosis.
+                    It is health data: check how the AI service stores and uses uploaded files before you share it, and
+                    share only what you are comfortable with.
                 </p>
             </div>
         </details>
