@@ -621,6 +621,22 @@
                     One row per heartbeat: <code>timestamp</code>, <code>rr_ms</code> (interval to the previous beat in milliseconds),
                     <code>quality</code> (e.g. "Unreliable"), <code>rhythm</code>, <code>note</code> (markers, comments, pauses) and
                     <code>ecg</code> (the beat's label, e.g. normal, pac, pvc, strapProblem).
+                    Newer recordings add <code>position</code> (upright, back, front, left, right) and
+                    <code>motion</code> (still or moving) from the H10's motion sensor at that beat; movement can disturb the ECG.
+                </p>
+            </div>
+        </details>
+
+        <details>
+            <summary>
+                What is the H10 Motion Sensor?
+            </summary>
+            <div class="faq-content">
+                <p>
+                    The Polar H10 also measures acceleration along three directions. Heart Plot uses it to note with every beat
+                    how you were lying or standing and whether you were moving: beats recorded during movement are marked in
+                    the beat list ("During movement") and in the doctor report, because movement can disturb the ECG.<br>
+                    In Settings (checklist icon) → "H10 Motion Sensor" you can watch it live: move around and see the lines change.
                 </p>
             </div>
         </details>
